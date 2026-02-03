@@ -33,34 +33,40 @@
         .luxury-modal.active { display: flex; }
         @keyframes modalFade { from { opacity: 0; } to { opacity: 1; } }
         
-        /* Compact Product Modal */
+        /* 🔥 FIXED: Compact Product Modal with Scroll Support */
         .modal-content-small { 
-            background: white; width: 100%; max-width: 650px; border-radius: 2.5rem; 
+            background: white; width: 100%; max-width: 600px; border-radius: 2rem; 
             overflow: hidden; position: relative; box-shadow: 0 40px 80px rgba(0,0,0,0.4);
+            max-height: 85vh; /* Prevents overflow */
+            display: flex; flex-direction: column;
         }
+        .modal-scroll-area { overflow-y: auto; display: flex; flex-direction: column; }
+        @media (min-width: 768px) { .modal-scroll-area { flex-direction: row; } }
         
         /* Compact Checkout Modal */
         .checkout-modal-small { 
-            background: white; width: 100%; max-width: 420px; border-radius: 2.5rem; 
-            padding: 30px; position: relative; box-shadow: 0 40px 80px rgba(0,0,0,0.4);
+            background: white; width: 100%; max-width: 420px; border-radius: 2rem; 
+            padding: 30px; position: relative; box-shadow: 0 40px 80px rgba(0,0,0,0.4); max-height: 90vh; overflow-y: auto;
         }
 
-        /* --- THEMED HERO SLIDER --- */
-        .hero-slider { position: relative; height: 60vh; width: 100%; overflow: hidden; background: #000; }
+        /* --- 🔥 UPGRADED PROFESSIONAL HERO SLIDER --- */
+        .hero-slider { position: relative; height: 65vh; width: 100%; overflow: hidden; background: #020617; }
         @media (min-width: 768px) { .hero-slider { height: 75vh; } }
-        .slide { position: absolute; inset: 0; opacity: 0; visibility: hidden; transition: 1s ease-in-out; display: flex; align-items: center; justify-content: center; }
+        .slide { position: absolute; inset: 0; opacity: 0; visibility: hidden; transition: 0.8s ease-in-out; }
         .slide.active { opacity: 1; visibility: visible; z-index: 10; }
 
-        .theme-milk { background: radial-gradient(circle at 70% 50%, #3b82f6 0%, #1e3a8a 100%); }
-        .theme-bakery { background: radial-gradient(circle at 70% 50%, #f59e0b 0%, #7c2d12 100%); }
-        .theme-dairy { background: radial-gradient(circle at 70% 50%, #fbbf24 0%, #92400e 100%); }
+        /* Elegant Gradient Backgrounds */
+        .theme-milk { background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%); }
+        .theme-bakery { background: linear-gradient(135deg, #451a03 0%, #7c2d12 100%); }
+        .theme-dairy { background: linear-gradient(135deg, #713f12 0%, #fbbf24 100%); }
 
-        .splash { position: absolute; inset: 0; z-index: 1; opacity: 0.4; transform: scale(0.9); transition: 2s; pointer-events: none; }
-        .active .splash { transform: scale(1.1); opacity: 0.7; }
+        /* Professional Slide Content Animation */
+        .hero-text, .hero-img-container { transition: 1s cubic-bezier(0.16, 1, 0.3, 1); opacity: 0; }
+        .hero-text { transform: translateY(30px); }
+        .hero-img-container { transform: translateX(30px); }
         
-        .hero-img-container img { width: 100%; max-width: 380px; filter: drop-shadow(0 20px 40px rgba(0,0,0,0.3)); transform: translateY(30px); opacity: 0; transition: 1s 0.2s cubic-bezier(0.34, 1.56, 0.64, 1); }
-        .active .hero-img-container img { transform: translateY(0); opacity: 1; animation: floatH 5s ease-in-out infinite; }
-        @keyframes floatH { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-15px); } }
+        .active .hero-text { transform: translateY(0); opacity: 1; transition-delay: 0.2s; }
+        .active .hero-img-container { transform: translateX(0); opacity: 1; transition-delay: 0.4s; }
 
         /* --- PRODUCT CARDS (WITH BUTTONS) --- */
         .product-card { background: white; border-radius: 2.5rem; padding: 1.2rem; transition: 0.4s; border: 1px solid #f1f5f9; cursor: pointer; position: relative; height: 100%; display: flex; flex-direction: column; }
@@ -78,8 +84,8 @@
         .btn-card-buy:hover { background: var(--s); }
         .btn-card-add:hover { background: var(--p); color: white; }
 
-        .btn-popup-main { background: var(--d); color: white; border-radius: 1.2rem; padding: 14px 28px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.1em; transition: 0.3s; font-size: 11px; }
-        .btn-popup-main:hover { transform: scale(1.03); background: var(--p); }
+        .btn-popup-main { background: var(--d); color: white; border-radius: 1rem; padding: 12px 24px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.1em; transition: 0.3s; font-size: 11px; }
+        .btn-popup-main:hover { transform: scale(1.02); background: var(--p); }
 
         /* --- TOAST & UTILS --- */
         #toast { visibility: hidden; min-width: 250px; background: var(--d); color: white; text-align: center; border-radius: 1rem; padding: 16px; position: fixed; z-index: 1000; left: 50%; bottom: 30px; transform: translateX(-50%); font-weight: 700; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1); }
@@ -161,7 +167,9 @@
 
     <!-- MAIN SECTIONS -->
     <main id="home" class="page-section active-page pt-16 md:pt-20">
+        <!-- Upgraded Hero Slider -->
         <section class="hero-slider" id="hero-slider"></section>
+        
         <div class="max-w-7xl mx-auto px-6 py-20">
             <div class="text-center mb-16">
                 <h2 class="text-4xl md:text-6xl font-black uppercase italic">Elite Collection</h2>
@@ -169,7 +177,7 @@
             </div>
             <div id="home-categories" class="space-y-24"></div>
         </div>
-        <!-- NEW CONTENT ADDED HERE -->
+        <!-- SHARED ABOUT CONTENT -->
         <section class="common-footer-content"></section>
     </main>
 
@@ -181,7 +189,7 @@
             </div>
             <div id="full-catalog" class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-8"></div>
         </div>
-        <!-- NEW CONTENT ADDED HERE -->
+        <!-- SHARED ABOUT CONTENT -->
         <section class="common-footer-content mt-20"></section>
     </main>
 
@@ -190,7 +198,7 @@
             <h2 class="text-5xl md:text-8xl font-black uppercase italic mb-16">Plans</h2>
             <div id="plans-container" class="grid grid-cols-1 md:grid-cols-2 gap-10"></div>
         </div>
-        <!-- NEW CONTENT ADDED HERE -->
+        <!-- SHARED ABOUT CONTENT -->
         <section class="common-footer-content mt-20"></section>
     </main>
 
@@ -319,25 +327,29 @@
         <button onclick="checkAdminPass()" class="text-[8px] text-slate-800 font-bold uppercase tracking-[0.4em] hover:text-white transition">Admin Secure Access</button>
     </footer>
 
-    <!-- PRODUCT DETAIL POPUP (COMPACT) -->
+    <!-- 🔥 FIXED PRODUCT DETAIL POPUP (COMPACT & SCROLLABLE) -->
     <div id="productModal" class="luxury-modal" onclick="closeProductModal(event)">
         <div class="modal-content-small" onclick="event.stopPropagation()">
-            <div class="flex flex-col md:flex-row">
-                <div class="bg-slate-50 w-full md:w-1/2 p-10 flex items-center justify-center">
-                    <img id="modalImg" src="" class="max-h-[300px] object-contain drop-shadow-xl">
+            <!-- Close Button pinned to top right -->
+            <button onclick="closeProductModal()" class="absolute top-4 right-4 text-2xl text-slate-400 hover:text-slate-900 z-50 bg-white/80 backdrop-blur-sm rounded-full h-8 w-8 flex items-center justify-center">&times;</button>
+            
+            <div class="modal-scroll-area">
+                <!-- Image Section: Smaller on mobile, fixed width on desktop -->
+                <div class="bg-slate-50 w-full md:w-2/5 p-8 flex items-center justify-center min-h-[180px]">
+                    <img id="modalImg" src="" class="max-h-[160px] md:max-h-[220px] object-contain drop-shadow-xl">
                 </div>
-                <div class="p-10 w-full md:w-1/2 flex flex-col justify-center">
-                    <span id="modalCat" class="text-blue-600 font-black uppercase text-[9px] tracking-widest mb-3">Category</span>
-                    <h3 id="modalName" class="text-2xl font-black uppercase italic mb-2 leading-tight">Product Name</h3>
-                    <p id="modalPrice" class="text-xl font-black text-slate-400 mb-5">₹00</p>
-                    <p id="modalDesc" class="text-slate-500 font-medium text-xs leading-relaxed mb-8">Elite quality freshness, delivered daily straight from our high-end farms in Ladnun.</p>
-                    <div class="flex gap-3">
+                <!-- Details Section: Scrollable part -->
+                <div class="p-6 md:p-8 w-full md:w-3/5 flex flex-col justify-center">
+                    <span id="modalCat" class="text-blue-600 font-black uppercase text-[9px] tracking-widest mb-2">Category</span>
+                    <h3 id="modalName" class="text-xl md:text-2xl font-black uppercase italic mb-2 leading-tight text-slate-900">Product Name</h3>
+                    <p id="modalPrice" class="text-lg font-black text-slate-500 mb-4">₹00</p>
+                    <p id="modalDesc" class="text-slate-500 font-medium text-xs leading-relaxed mb-6">Elite quality freshness, delivered daily straight from our high-end farms in Ladnun.</p>
+                    <div class="flex gap-3 mt-auto">
                         <button id="modalBuyBtn" class="btn-popup-main flex-1">Buy Now</button>
-                        <button id="modalAddBtn" class="bg-slate-100 h-[50px] w-[50px] rounded-2xl text-lg flex items-center justify-center hover:bg-blue-600 hover:text-white transition-all"><i class="fas fa-plus"></i></button>
+                        <button id="modalAddBtn" class="bg-slate-100 h-[45px] w-[45px] rounded-xl text-lg flex items-center justify-center hover:bg-blue-600 hover:text-white transition-all text-slate-600"><i class="fas fa-plus"></i></button>
                     </div>
                 </div>
             </div>
-            <button onclick="closeProductModal()" class="absolute top-6 right-6 text-2xl text-slate-300 hover:text-slate-900">&times;</button>
         </div>
     </div>
 
@@ -345,7 +357,7 @@
     <div id="checkoutModal" class="luxury-modal" onclick="closeCheckoutModal(event)">
         <div class="checkout-modal-small" onclick="event.stopPropagation()">
             <div class="text-center mb-8">
-                <div class="h-16 w-16 bg-green-50 text-green-600 rounded-full flex items-center justify-center text-2xl mx-auto mb-4"><i class="fas fa-shopping-bag"></i></div>
+                <div class="h-14 w-14 bg-green-50 text-green-600 rounded-full flex items-center justify-center text-xl mx-auto mb-4"><i class="fas fa-shopping-bag"></i></div>
                 <h3 class="text-xl font-black uppercase italic leading-none mb-1">Elite Checkout</h3>
                 <p class="text-[9px] font-bold text-slate-400 uppercase tracking-widest">Complete your secure order</p>
             </div>
@@ -353,16 +365,16 @@
                 <input type="text" id="custName" placeholder="Your Full Name" class="luxury-input" required>
                 <input type="tel" id="custPhone" placeholder="WhatsApp Number" class="luxury-input" required>
                 <input type="text" id="custAddr" placeholder="Delivery Address in Ladnun" class="luxury-input" required>
-                <textarea id="custNotes" placeholder="Special Instructions (Optional)" class="luxury-input h-20 text-xs"></textarea>
-                <div class="bg-slate-50 p-5 rounded-2xl mb-4">
+                <textarea id="custNotes" placeholder="Special Instructions (Optional)" class="luxury-input h-16 text-xs"></textarea>
+                <div class="bg-slate-50 p-4 rounded-xl mb-4">
                     <div class="flex justify-between font-black text-xs italic uppercase">
                         <span>Payable Amount</span>
                         <span class="text-blue-600 font-black">₹<span id="checkoutTotal">0</span></span>
                     </div>
                 </div>
-                <button type="submit" class="w-full bg-slate-950 text-white py-4 rounded-2xl font-black uppercase tracking-widest text-[11px] shadow-lg">Confirm Order</button>
+                <button type="submit" class="w-full bg-slate-950 text-white py-3 rounded-xl font-black uppercase tracking-widest text-[11px] shadow-lg">Confirm Order</button>
             </form>
-            <button onclick="closeCheckoutModal()" class="absolute top-5 right-5 text-2xl text-slate-200">&times;</button>
+            <button onclick="closeCheckoutModal()" class="absolute top-5 right-5 text-2xl text-slate-300">&times;</button>
         </div>
     </div>
 
@@ -395,7 +407,7 @@
 
         async function loadData() {
             try {
-                injectSharedContent(); // Injects About & Purity on load
+                injectSharedContent(); 
                 const pS = await db.collection("products").orderBy("name").get();
                 products = pS.docs.map(d => ({ id: d.id, ...d.data() }));
                 const suS = await db.collection("subs").get();
@@ -410,17 +422,18 @@
 
         function refreshUI() { renderHeroSlides(); renderHomeCategories(); renderShop(products); renderPlans(); renderAdminManage(); updateCartBadge(); }
 
-        // --- RENDERERS ---
+        // --- 🔥 UPGRADED HERO SLIDER RENDERER ---
         function renderHeroSlides() {
             document.getElementById('hero-slider').innerHTML = slides.map((s, i) => `
                 <div class="slide ${s.theme || 'theme-milk'} ${i === 0 ? 'active' : ''}">
-                    <div class="splash"></div>
-                    <div class="slide-content">
-                        <div class="hero-img-container"><img src="${s.img}"></div>
-                        <div class="hero-text text-left">
-                            <h2 class="uppercase italic font-black">${s.title}</h2>
-                            <p class="text-white/70 font-bold uppercase tracking-widest text-[11px] mb-8 max-w-sm">${s.desc}</p>
-                            <button onclick="showPage('shop')" class="bg-white text-blue-900 px-8 py-4 rounded-2xl font-black uppercase text-[10px] tracking-widest shadow-xl">Explore Menu</button>
+                    <div class="max-w-7xl mx-auto px-6 h-full flex flex-col md:flex-row items-center justify-center md:justify-between gap-10 md:gap-0 pt-10">
+                        <div class="hero-text text-center md:text-left text-white max-w-xl">
+                            <h2 class="text-5xl md:text-7xl font-black uppercase italic leading-none mb-4 tracking-tighter drop-shadow-md">${s.title}</h2>
+                            <p class="text-white/80 font-bold uppercase tracking-[0.2em] text-[10px] md:text-xs mb-8 drop-shadow-sm">${s.desc}</p>
+                            <button onclick="showPage('shop')" class="bg-white text-slate-900 px-8 py-3 rounded-full font-black uppercase text-[10px] tracking-widest shadow-2xl hover:bg-blue-600 hover:text-white transition-all transform hover:scale-105">Explore Menu</button>
+                        </div>
+                        <div class="hero-img-container">
+                            <img src="${s.img}" class="h-48 md:h-[400px] object-contain drop-shadow-[0_25px_35px_rgba(0,0,0,0.5)]">
                         </div>
                     </div>
                 </div>`).join('');
@@ -548,7 +561,7 @@
         function updateCartBadge() { document.getElementById('cart-badge').innerText = cart.reduce((a,b)=>a+b.qty, 0); }
 
         // --- UTILS ---
-        function startHeroSlider() { let cur=0; const s=document.querySelectorAll('.slide'); if(s.length<2) return; setInterval(()=>{ s[cur].classList.remove('active'); cur=(cur+1)%s.length; s[cur].classList.add('active'); },6000); }
+        function startHeroSlider() { let cur=0; const s=document.querySelectorAll('.slide'); if(s.length<2) return; setInterval(()=>{ s[cur].classList.remove('active'); cur=(cur+1)%s.length; s[cur].classList.add('active'); },5000); }
         function showPage(id) { document.querySelectorAll('.page-section').forEach(p=>p.classList.remove('active-page')); document.getElementById(id).classList.add('active-page'); window.scrollTo(0,0); }
         function toggleMobileMenu() { const o=document.getElementById('mobile-overlay'); o.classList.toggle('hidden'); o.classList.toggle('flex'); }
         function showToast(m) { const t=document.getElementById('toast'); t.innerText=m; t.className="show"; setTimeout(()=>t.className="",2500); }
