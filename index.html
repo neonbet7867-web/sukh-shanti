@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sukh Shanti Dairy | Ladnun - Premium Hub</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- FIREBASE SDK (Original Structure) -->
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+
+    <style>
+        /* --- GLOBAL STYLE & THEME --- */
+        :root { --p: #1e40af; --s: #16a34a; --a: #fbbf24; --d: #020617; --bg: #f1f5f9; }
+        body { font-family: 'Poppins', sans-serif; scroll-behavior: smooth; overflow-x: hidden; background-color: var(--bg); color: var(--d); }
+        
+        .page-section { display: none; min-height: 100vh; animation: zoomIn 0.6s cubic-bezier(0.4, 0, 0.2, 1) forwards; }
+        .active-page { display: block; }
+        @keyframes zoomIn { from { opacity: 0; transform: scale(0.98); } to { opacity: 1; transform: scale(1); } }
+        
+        .glass { background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(15px); }
+
+        /* --- COMPACT LUXURY MODALS --- */
+        .luxury-modal { 
+            display: none; position: fixed; inset: 0; z-index: 500; 
+            align-items: center; justify-content: center; padding: 15px;
+            background: rgba(2, 6, 23, 0.8); backdrop-filter: blur(10px);
+            animation: modalFade 0.3s ease-out;
+        }
+        .luxury-modal.active { display: flex; }
+        @keyframes modalFade { from { opacity: 0; } to { opacity: 1; } }
+        
+        /* Compact Product Modal */
+        .modal-content-small { 
+            background: white; width: 100%; max-width: 650px; border-radius: 2.5rem; 
+            overflow: hidden; position: relative; box-shadow: 0 40px 80px rgba(0,0,0,0.4);
+        }
+        
+        /* Compact Checkout Modal */
+        .checkout-modal-small { 
+            background: white; width: 100%; max-width: 420px; border-radius: 2.5rem; 
+            padding: 30px; position: relative; box-shadow: 0 40px 80px rgba(0,0,0,0.4);
+        }
+
+        /* --- THEMED HERO SLIDER --- */
+        .hero-slider { position: relative; height: 60vh; width: 100%; overflow: hidden; background: #000; }
+        @media (min-width: 768px) { .hero-slider { height: 75vh; } }
+        .slide { position: absolute; inset: 0; opacity: 0; visibility: hidden; transition: 1s ease-in-out; display: flex; align-items: center; justify-content: center; }
+        .slide.active { opacity: 1; visibility: visible; z-index: 10; }
+
+        .theme-milk { background: radial-gradient(circle at 70% 50%, #3b82f6 0%, #1e3a8a 100%); }
+        .theme-bakery { background: radial-gradient(circle at 70% 50%, #f59e0b 0%, #7c2d12 100%); }
+        .theme-dairy { background: radial-gradient(circle at 70% 50%, #fbbf24 0%, #92400e 100%); }
+
+        .splash { position: absolute; inset: 0; z-index: 1; opacity: 0.4; transform: scale(0.9); transition: 2s; pointer-events: none; }
+        .active .splash { transform: scale(1.1); opacity: 0.7; }
+        
+        .hero-img-container img { width: 100%; max-width: 380px; filter: drop-shadow(0 20px 40px rgba(0,0,0,0.3)); transform: translateY(30px); opacity: 0; transition: 1s 0.2s cubic-bezier(0.34, 1.56, 0.64, 1); }
+        .active .hero-img-container img { transform: translateY(0); opacity: 1; animation: floatH 5s ease-in-out infinite; }
+        @keyframes floatH { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-15px); } }
+
+        /* --- PRODUCT CARDS (WITH BUTTONS) --- */
+        .product-card { background: white; border-radius: 2.5rem; padding: 1.2rem; transition: 0.4s; border: 1px solid #f1f5f9; cursor: pointer; position: relative; height: 100%; display: flex; flex-direction: column; }
+        .product-card:hover { transform: translateY(-8px); box-shadow: 0 20px 40px rgba(0,0,0,0.08); }
+        
+        .card-img-box { border-radius: 1.8rem; overflow: hidden; aspect-ratio: 1; background: #f8fafc; margin-bottom: 12px; }
+        .card-img-box img { width: 100%; height: 100%; object-fit: cover; transition: 0.6s; }
+        .product-card:hover .card-img-box img { transform: scale(1.1); }
+
+        .sold-out-tag { position: absolute; inset: 0; background: rgba(255,255,255,0.7); backdrop-filter: blur(5px); display: flex; align-items: center; justify-content: center; z-index: 20; border-radius: 2.5rem; font-weight: 900; color: #ef4444; text-transform: uppercase; font-size: 10px; }
+
+        /* --- LUXURY BUTTON SYSTEM --- */
+        .btn-card-buy { background: var(--d); color: white; border-radius: 0.8rem; padding: 10px; font-weight: 800; text-transform: uppercase; font-size: 9px; flex: 3; transition: 0.3s; }
+        .btn-card-add { background: #f1f5f9; color: var(--p); border-radius: 0.8rem; padding: 10px; font-weight: 800; font-size: 12px; flex: 1; transition: 0.3s; }
+        .btn-card-buy:hover { background: var(--s); }
+        .btn-card-add:hover { background: var(--p); color: white; }
+
+        .btn-popup-main { background: var(--d); color: white; border-radius: 1.2rem; padding: 14px 28px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.1em; transition: 0.3s; font-size: 11px; }
+        .btn-popup-main:hover { transform: scale(1.03); background: var(--p); }
+
+        /* --- TOAST & UTILS --- */
+        #toast { visibility: hidden; min-width: 250px; background: var(--d); color: white; text-align: center; border-radius: 1rem; padding: 16px; position: fixed; z-index: 1000; left: 50%; bottom: 30px; transform: translateX(-50%); font-weight: 700; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1); }
+        #toast.show { visibility: visible; animation: tIn 0.5s, tOut 0.5s 2.5s; }
+        @keyframes tIn { from { bottom: 0; opacity: 0; } to { bottom: 30px; opacity: 1; } }
+        @keyframes tOut { from { bottom: 30px; opacity: 1; } to { bottom: 0; opacity: 0; } }
+
+        .luxury-input { width: 100%; padding: 14px; background: #f8fafc; border: 2px solid #f1f5f9; border-radius: 1rem; outline: none; font-weight: 700; font-size: 13px; transition: 0.3s; }
+        .luxury-input:focus { border-color: var(--p); background: white; }
+
+        /* ABOUT & PURITY STYLES */
+        .purity-card { background: white; padding: 2rem; border-radius: 2rem; border: 1px solid #e2e8f0; transition: 0.3s; }
+        .purity-card:hover { border-color: var(--p); transform: translateY(-5px); }
+    </style>
+</head>
+<body class="antialiased">
+
+    <!-- LOADER -->
+    <div id="loader" class="fixed inset-0 bg-white z-[999] flex items-center justify-center">
+        <div class="flex flex-col items-center">
+            <div class="animate-spin h-12 w-12 border-t-4 border-blue-600 rounded-full mb-4"></div>
+            <p class="font-black text-slate-400 uppercase tracking-widest text-[8px]">Sukh Shanti Luxury Experience...</p>
+        </div>
+    </div>
+
+    <!-- CART SIDEBAR -->
+    <div id="cart-overlay" class="fixed inset-0 bg-slate-900/60 z-[250] hidden backdrop-blur-sm" onclick="toggleCart()"></div>
+    <div id="cart-sidebar" class="fixed top-0 right-0 h-full w-full max-w-[400px] bg-white shadow-2xl z-[300] transform translate-x-full transition-transform duration-500 p-8 flex flex-col">
+        <div class="flex justify-between items-center border-b pb-6 mb-6">
+            <h3 class="text-xl font-black uppercase italic">My Basket</h3>
+            <button onclick="toggleCart()" class="h-10 w-10 bg-slate-50 rounded-full flex items-center justify-center">&times;</button>
+        </div>
+        <div id="cart-items" class="flex-grow overflow-y-auto space-y-4"></div>
+        <div class="border-t pt-6 mt-6">
+            <div class="flex justify-between text-xl font-black mb-6 italic">
+                <span>Total</span>
+                <span class="text-blue-600">₹<span id="cart-total-price">0</span></span>
+            </div>
+            <button onclick="openCheckoutModal('cart')" class="w-full bg-green-600 text-white py-5 rounded-3xl font-black uppercase tracking-widest shadow-xl flex items-center justify-center gap-4">
+                <i class="fab fa-whatsapp text-2xl"></i> Checkout All
+            </button>
+        </div>
+    </div>
+
+    <!-- NAVIGATION -->
+    <nav class="fixed top-0 w-full z-[150] glass border-b border-slate-100 px-6 py-4">
+        <div class="max-w-7xl mx-auto flex items-center justify-between">
+            <div class="flex items-center space-x-3 cursor-pointer" onclick="showPage('home')">
+                <img src="logo.png" class="h-10 w-10 md:h-12 md:w-12 rounded-2xl shadow-sm border-2 border-white">
+                <div>
+                    <h1 class="text-xs md:text-lg font-black leading-none uppercase tracking-tighter">SUKH SHANTI <span class="text-green-600">DAIRY</span></h1>
+                    <span class="text-[8px] font-bold text-slate-400 uppercase tracking-widest">Elite Dairy Experience</span>
+                </div>
+            </div>
+            <div class="hidden md:flex space-x-10 text-[10px] font-black uppercase tracking-widest text-slate-500">
+                <a onclick="showPage('home')">Home</a>
+                <a onclick="showPage('shop')">Catalog</a>
+                <a onclick="showPage('subscription')">Membership</a>
+            </div>
+            <div class="flex items-center space-x-4">
+                <div class="relative cursor-pointer group" onclick="toggleCart()">
+                    <div class="bg-slate-50 p-3 rounded-2xl group-hover:bg-blue-600 group-hover:text-white transition-all">
+                        <i class="fas fa-shopping-basket text-lg"></i>
+                    </div>
+                    <span id="cart-badge" class="absolute -top-1 -right-1 bg-red-500 text-white text-[10px] rounded-full h-5 w-5 flex items-center justify-center font-black ring-4 ring-white">0</span>
+                </div>
+                <button onclick="toggleMobileMenu()" class="md:hidden text-2xl"><i class="fas fa-bars-staggered"></i></button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- MOBILE OVERLAY -->
+    <div id="mobile-overlay" class="fixed inset-0 bg-slate-950/98 z-[200] hidden flex-col items-center justify-center text-white space-y-10 text-4xl font-black uppercase">
+        <button onclick="toggleMobileMenu()" class="absolute top-8 right-8 text-5xl">&times;</button>
+        <a onclick="showPage('home'); toggleMobileMenu();">Home</a>
+        <a onclick="showPage('shop'); toggleMobileMenu();">Catalog</a>
+        <a onclick="showPage('subscription'); toggleMobileMenu();">Plans</a>
+    </div>
+
+    <!-- MAIN SECTIONS -->
+    <main id="home" class="page-section active-page pt-16 md:pt-20">
+        <section class="hero-slider" id="hero-slider"></section>
+        <div class="max-w-7xl mx-auto px-6 py-20">
+            <div class="text-center mb-16">
+                <h2 class="text-4xl md:text-6xl font-black uppercase italic">Elite Collection</h2>
+                <p class="text-blue-600 font-bold uppercase tracking-[0.4em] text-[9px] mt-4">Purely Sourced, Freshly Delivered</p>
+            </div>
+            <div id="home-categories" class="space-y-24"></div>
+        </div>
+        <!-- NEW CONTENT ADDED HERE -->
+        <section class="common-footer-content"></section>
+    </main>
+
+    <main id="shop" class="page-section pt-28 px-6">
+        <div class="max-w-7xl mx-auto">
+            <div class="flex flex-col md:flex-row justify-between items-end mb-16 gap-8">
+                <h2 class="text-5xl md:text-8xl font-black uppercase italic">Catalog</h2>
+                <input type="text" id="shopSearch" oninput="filterShop()" placeholder="Find freshness..." class="w-full md:w-96 bg-white border-b-2 border-slate-200 p-4 font-bold outline-none focus:border-blue-600 transition-all text-sm">
+            </div>
+            <div id="full-catalog" class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-8"></div>
+        </div>
+        <!-- NEW CONTENT ADDED HERE -->
+        <section class="common-footer-content mt-20"></section>
+    </main>
+
+    <main id="subscription" class="page-section pt-28 px-6">
+        <div class="max-w-5xl mx-auto text-center">
+            <h2 class="text-5xl md:text-8xl font-black uppercase italic mb-16">Plans</h2>
+            <div id="plans-container" class="grid grid-cols-1 md:grid-cols-2 gap-10"></div>
+        </div>
+        <!-- NEW CONTENT ADDED HERE -->
+        <section class="common-footer-content mt-20"></section>
+    </main>
+
+    <!-- ADMIN -->
+    <main id="admin" class="page-section pt-28 px-6 bg-slate-50 pb-20">
+        <div class="max-w-7xl mx-auto">
+            <h2 class="text-4xl font-black uppercase italic mb-12">Admin Hub</h2>
+            <div class="grid lg:grid-cols-3 gap-8 mb-16">
+                <!-- FORM: PRODUCT -->
+                <div class="bg-white p-8 rounded-[2.5rem] shadow-sm">
+                    <h3 class="font-black text-xl mb-6 text-blue-600 uppercase italic">Add Product</h3>
+                    <form id="adminProForm" class="space-y-4">
+                        <input type="text" id="apName" placeholder="Product Name" class="luxury-input" required>
+                        <div class="grid grid-cols-2 gap-4">
+                            <input type="number" id="apPrice" placeholder="Price ₹" class="luxury-input" required>
+                            <input type="text" id="apUnit" placeholder="Unit" class="luxury-input" required>
+                        </div>
+                        <input type="text" id="apImg" placeholder="Image URL" class="luxury-input">
+                        <textarea id="apDesc" placeholder="Description" class="luxury-input h-24"></textarea>
+                        <select id="apCat" class="luxury-input">
+                            <option value="Milk">Milk</option><option value="Dairy">Dairy</option><option value="Bakery">Bakery</option>
+                        </select>
+                        <button type="submit" class="w-full bg-blue-600 text-white py-4 rounded-2xl font-black uppercase tracking-widest text-xs">Save Item</button>
+                    </form>
+                </div>
+                <!-- FORM: PLAN -->
+                <div class="bg-white p-8 rounded-[2.5rem] shadow-sm">
+                    <h3 class="font-black text-xl mb-6 text-green-600 uppercase italic">Create Plan</h3>
+                    <form id="adminSubForm" class="space-y-4">
+                        <input type="text" id="asName" placeholder="Plan Name" class="luxury-input" required>
+                        <input type="number" id="asPrice" placeholder="Price/mo" class="luxury-input" required>
+                        <textarea id="asDesc" placeholder="Features" class="luxury-input h-32" required></textarea>
+                        <button type="submit" class="w-full bg-green-600 text-white py-4 rounded-2xl font-black uppercase tracking-widest text-xs">Post Plan</button>
+                    </form>
+                </div>
+                <!-- FORM: SLIDER -->
+                <div class="bg-white p-8 rounded-[2.5rem] shadow-sm">
+                    <h3 class="font-black text-xl mb-6 text-orange-600 uppercase italic">Hero Slider</h3>
+                    <form id="adminSlideForm" class="space-y-4">
+                        <input type="text" id="alTitle" placeholder="Bold Title" class="luxury-input" required>
+                        <input type="text" id="alDesc" placeholder="Short Desc" class="luxury-input" required>
+                        <input type="text" id="alImg" placeholder="PNG URL" class="luxury-input" required>
+                        <select id="alTheme" class="luxury-input">
+                            <option value="theme-milk">Milk (Blue)</option>
+                            <option value="theme-bakery">Bakery (Gold)</option>
+                            <option value="theme-dairy">Dairy (Yellow)</option>
+                        </select>
+                        <button type="submit" class="w-full bg-orange-600 text-white py-4 rounded-2xl font-black uppercase tracking-widest text-xs">Add Slide</button>
+                    </form>
+                </div>
+            </div>
+            <div id="admin-manage-list"></div>
+        </div>
+    </main>
+
+    <!-- NEW SHARED CONTENT TEMPLATE (Purity & About) -->
+    <template id="shared-footer-template">
+        <!-- PURITY SECTION -->
+        <section class="py-20 px-6 bg-slate-50">
+            <div class="max-w-7xl mx-auto">
+                <div class="text-center mb-16">
+                    <h3 class="text-3xl font-black uppercase italic">Why Sukh Shanti?</h3>
+                    <div class="h-1 w-20 bg-blue-600 mx-auto mt-4"></div>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+                    <div class="purity-card text-center">
+                        <i class="fas fa-leaf text-4xl text-green-600 mb-6"></i>
+                        <h4 class="font-black uppercase text-xs mb-2 italic">100% Organic</h4>
+                        <p class="text-[10px] text-slate-500 font-bold leading-relaxed uppercase">Directly from our natural farms with zero additives.</p>
+                    </div>
+                    <div class="purity-card text-center">
+                        <i class="fas fa-vial-circle-check text-4xl text-blue-600 mb-6"></i>
+                        <h4 class="font-black uppercase text-xs mb-2 italic">Lab Tested</h4>
+                        <p class="text-[10px] text-slate-500 font-bold leading-relaxed uppercase">Every batch undergoes 24+ quality checks daily.</p>
+                    </div>
+                    <div class="purity-card text-center">
+                        <i class="fas fa-truck-fast text-4xl text-orange-600 mb-6"></i>
+                        <h4 class="font-black uppercase text-xs mb-2 italic">Flash Delivery</h4>
+                        <p class="text-[10px] text-slate-500 font-bold leading-relaxed uppercase">Delivered within 4 hours of milking in Ladnun.</p>
+                    </div>
+                    <div class="purity-card text-center">
+                        <i class="fas fa-hand-holding-heart text-4xl text-red-500 mb-6"></i>
+                        <h4 class="font-black uppercase text-xs mb-2 italic">No Hormones</h4>
+                        <p class="text-[10px] text-slate-500 font-bold leading-relaxed uppercase">Happy cows, healthy milk. Strictly no injections.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ABOUT SECTION -->
+        <section class="py-24 px-6 bg-white overflow-hidden relative">
+            <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center gap-16">
+                <div class="md:w-1/2">
+                    <span class="text-blue-600 font-black uppercase text-[10px] tracking-[0.4em] mb-4 block">Our Heritage</span>
+                    <h2 class="text-4xl md:text-6xl font-black uppercase italic leading-none mb-8">Pure Tradition, <br><span class="text-green-600">Modern Health.</span></h2>
+                    <p class="text-slate-500 font-medium text-sm leading-loose mb-8">
+                        Founded in the heart of Ladnun, <b>Sukh Shanti Dairy</b> has been a symbol of purity for generations. We believe that health starts from the soil. Our elite facility combines traditional Ayurvedic cattle care with world-class hygienic processing. 
+                        <br><br>
+                        From our farm-fresh A2 milk to our artisanal bakery goods, every product is a testament to our commitment to the Ladnun community. We don't just sell dairy; we deliver a lifestyle of wellness.
+                    </p>
+                    <div class="flex gap-8 border-t pt-8">
+                        <div><h5 class="font-black text-2xl italic">10+</h5><p class="text-[8px] uppercase font-bold text-slate-400">Elite Products</p></div>
+                        <div><h5 class="font-black text-2xl italic">500+</h5><p class="text-[8px] uppercase font-bold text-slate-400">Happy Families</p></div>
+                        <div><h5 class="font-black text-2xl italic">100%</h5><p class="text-[8px] uppercase font-bold text-slate-400">Freshness Guarantee</p></div>
+                    </div>
+                </div>
+                <div class="md:w-1/2 relative">
+                    <div class="aspect-square bg-slate-100 rounded-[3rem] overflow-hidden relative z-10">
+                        <img src="https://images.unsplash.com/photo-1550583724-1255818c0533?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" class="w-full h-full object-cover">
+                    </div>
+                    <div class="absolute -bottom-10 -left-10 h-40 w-40 bg-blue-600 rounded-full z-0 flex items-center justify-center text-white font-black text-center text-[10px] uppercase p-4">Trusted Since 2020</div>
+                </div>
+            </div>
+        </section>
+    </template>
+
+    <!-- FOOTER -->
+    <footer class="bg-slate-950 text-white py-20 px-6 text-center">
+        <h2 class="text-4xl font-black uppercase italic mb-8 tracking-tighter">Sukh Shanti Elite</h2>
+        <div class="flex justify-center gap-10 mb-10 text-slate-500 text-xs font-bold uppercase tracking-widest">
+            <a onclick="showPage('home')" class="hover:text-white cursor-pointer transition">Home</a>
+            <a onclick="showPage('shop')" class="hover:text-white cursor-pointer transition">Shop</a>
+            <a onclick="showPage('subscription')" class="hover:text-white cursor-pointer transition">Plans</a>
+        </div>
+        <p class="text-[9px] text-slate-600 font-bold uppercase tracking-widest mb-4">Location: Ladnun, Rajasthan | WhatsApp: +91 93769 17149</p>
+        <button onclick="checkAdminPass()" class="text-[8px] text-slate-800 font-bold uppercase tracking-[0.4em] hover:text-white transition">Admin Secure Access</button>
+    </footer>
+
+    <!-- PRODUCT DETAIL POPUP (COMPACT) -->
+    <div id="productModal" class="luxury-modal" onclick="closeProductModal(event)">
+        <div class="modal-content-small" onclick="event.stopPropagation()">
+            <div class="flex flex-col md:flex-row">
+                <div class="bg-slate-50 w-full md:w-1/2 p-10 flex items-center justify-center">
+                    <img id="modalImg" src="" class="max-h-[300px] object-contain drop-shadow-xl">
+                </div>
+                <div class="p-10 w-full md:w-1/2 flex flex-col justify-center">
+                    <span id="modalCat" class="text-blue-600 font-black uppercase text-[9px] tracking-widest mb-3">Category</span>
+                    <h3 id="modalName" class="text-2xl font-black uppercase italic mb-2 leading-tight">Product Name</h3>
+                    <p id="modalPrice" class="text-xl font-black text-slate-400 mb-5">₹00</p>
+                    <p id="modalDesc" class="text-slate-500 font-medium text-xs leading-relaxed mb-8">Elite quality freshness, delivered daily straight from our high-end farms in Ladnun.</p>
+                    <div class="flex gap-3">
+                        <button id="modalBuyBtn" class="btn-popup-main flex-1">Buy Now</button>
+                        <button id="modalAddBtn" class="bg-slate-100 h-[50px] w-[50px] rounded-2xl text-lg flex items-center justify-center hover:bg-blue-600 hover:text-white transition-all"><i class="fas fa-plus"></i></button>
+                    </div>
+                </div>
+            </div>
+            <button onclick="closeProductModal()" class="absolute top-6 right-6 text-2xl text-slate-300 hover:text-slate-900">&times;</button>
+        </div>
+    </div>
+
+    <!-- LUXURY CHECKOUT MODAL (COMPACT) -->
+    <div id="checkoutModal" class="luxury-modal" onclick="closeCheckoutModal(event)">
+        <div class="checkout-modal-small" onclick="event.stopPropagation()">
+            <div class="text-center mb-8">
+                <div class="h-16 w-16 bg-green-50 text-green-600 rounded-full flex items-center justify-center text-2xl mx-auto mb-4"><i class="fas fa-shopping-bag"></i></div>
+                <h3 class="text-xl font-black uppercase italic leading-none mb-1">Elite Checkout</h3>
+                <p class="text-[9px] font-bold text-slate-400 uppercase tracking-widest">Complete your secure order</p>
+            </div>
+            <form id="checkoutForm" class="space-y-4">
+                <input type="text" id="custName" placeholder="Your Full Name" class="luxury-input" required>
+                <input type="tel" id="custPhone" placeholder="WhatsApp Number" class="luxury-input" required>
+                <input type="text" id="custAddr" placeholder="Delivery Address in Ladnun" class="luxury-input" required>
+                <textarea id="custNotes" placeholder="Special Instructions (Optional)" class="luxury-input h-20 text-xs"></textarea>
+                <div class="bg-slate-50 p-5 rounded-2xl mb-4">
+                    <div class="flex justify-between font-black text-xs italic uppercase">
+                        <span>Payable Amount</span>
+                        <span class="text-blue-600 font-black">₹<span id="checkoutTotal">0</span></span>
+                    </div>
+                </div>
+                <button type="submit" class="w-full bg-slate-950 text-white py-4 rounded-2xl font-black uppercase tracking-widest text-[11px] shadow-lg">Confirm Order</button>
+            </form>
+            <button onclick="closeCheckoutModal()" class="absolute top-5 right-5 text-2xl text-slate-200">&times;</button>
+        </div>
+    </div>
+
+    <div id="toast">Item added!</div>
+
+    <!-- SCRIPT (DON'T TOUCH LOGIC) -->
+    <script>
+     const firebaseConfig = {
+      apiKey: "AIzaSyBgHagp9uXfkQFpHHvDUhgTGrCcwrBjgIw",
+      authDomain: "sukh-shanti-dairy.firebaseapp.com",
+      projectId: "sukh-shanti-dairy",
+      storageBucket: "sukh-shanti-dairy.firebasestorage.app",
+      messagingSenderId: "179337809133",
+      appId: "1:179337809133:web:d3318ed1b7d764c16290e4",
+      measurementId: "G-9VR57N7NBP"
+    };
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.firestore();
+
+        let products = [], subs = [], slides = [], cart = [], currentCheckoutType = 'single', activeProductIdx = null;
+        const SECRET_PASS = "9376917149", CONTACT_WA = "919376917149";
+
+        // Logic to inject the shared content into all sections
+        function injectSharedContent() {
+            const template = document.getElementById('shared-footer-template').innerHTML;
+            document.querySelectorAll('.common-footer-content').forEach(container => {
+                container.innerHTML = template;
+            });
+        }
+
+        async function loadData() {
+            try {
+                injectSharedContent(); // Injects About & Purity on load
+                const pS = await db.collection("products").orderBy("name").get();
+                products = pS.docs.map(d => ({ id: d.id, ...d.data() }));
+                const suS = await db.collection("subs").get();
+                subs = suS.docs.map(d => ({ id: d.id, ...d.data() }));
+                const slS = await db.collection("slides").get();
+                slides = slS.docs.map(d => ({ id: d.id, ...d.data() }));
+                if(slides.length === 0) slides = [{ title: "PURE FRESHNESS", desc: "Elite Quality Dairy", img: "https://pngimg.com/uploads/milk/milk_PNG12764.png", theme: "theme-milk" }];
+                refreshUI();
+            } catch (e) { console.error(e); }
+            finally { document.getElementById('loader').classList.add('hidden'); startHeroSlider(); }
+        }
+
+        function refreshUI() { renderHeroSlides(); renderHomeCategories(); renderShop(products); renderPlans(); renderAdminManage(); updateCartBadge(); }
+
+        // --- RENDERERS ---
+        function renderHeroSlides() {
+            document.getElementById('hero-slider').innerHTML = slides.map((s, i) => `
+                <div class="slide ${s.theme || 'theme-milk'} ${i === 0 ? 'active' : ''}">
+                    <div class="splash"></div>
+                    <div class="slide-content">
+                        <div class="hero-img-container"><img src="${s.img}"></div>
+                        <div class="hero-text text-left">
+                            <h2 class="uppercase italic font-black">${s.title}</h2>
+                            <p class="text-white/70 font-bold uppercase tracking-widest text-[11px] mb-8 max-w-sm">${s.desc}</p>
+                            <button onclick="showPage('shop')" class="bg-white text-blue-900 px-8 py-4 rounded-2xl font-black uppercase text-[10px] tracking-widest shadow-xl">Explore Menu</button>
+                        </div>
+                    </div>
+                </div>`).join('');
+        }
+
+        function productHTML(p) {
+            const idx = products.indexOf(p);
+            return `<div class="product-card" onclick="openProductModal(${idx})">
+                ${!p.inStock ? '<div class="sold-out-tag">Sold Out</div>' : ''}
+                <div class="card-img-box"><img src="${p.img || 'https://via.placeholder.com/400'}"></div>
+                <div class="flex flex-col flex-grow">
+                    <h4 class="text-slate-900 font-black text-xs uppercase italic truncate mb-1">${p.name}</h4>
+                    <p class="text-blue-600 font-black text-sm mb-4">₹${p.price}<span class="text-[9px] text-slate-300 font-bold uppercase">/${p.unit}</span></p>
+                    <div class="mt-auto flex gap-2">
+                        <button onclick="buyNowShortcut(event, ${idx})" class="btn-card-buy">Buy Now</button>
+                        <button onclick="addToCart(event, ${idx})" class="btn-card-add"><i class="fas fa-plus"></i></button>
+                    </div>
+                </div>
+            </div>`;
+        }
+
+        function renderShop(list) { document.getElementById('full-catalog').innerHTML = list.map(p => productHTML(p)).join(''); }
+
+        function renderHomeCategories() {
+            const cats = ['Milk', 'Dairy', 'Bakery'];
+            document.getElementById('home-categories').innerHTML = cats.map(c => {
+                const items = products.filter(p => p.cat === c).slice(0, 4);
+                if(!items.length) return '';
+                return `<div><h3 class="text-2xl font-black uppercase italic mb-8">${c} Section</h3><div class="grid grid-cols-2 md:grid-cols-4 gap-6">${items.map(p => productHTML(p)).join('')}</div></div>`;
+            }).join('');
+        }
+
+        function renderPlans() {
+            document.getElementById('plans-container').innerHTML = subs.map(s => `
+                <div class="bg-white p-12 rounded-[3.5rem] border hover:shadow-2xl transition-all">
+                    <h3 class="text-2xl font-black uppercase italic mb-4">${s.name}</h3>
+                    <div class="text-4xl font-black text-blue-700 mb-8">₹${s.price}<span class="text-xs text-slate-400">/mo</span></div>
+                    <p class="text-xs font-bold text-slate-400 mb-10 whitespace-pre-line leading-relaxed">${s.desc}</p>
+                    <button onclick="subWA('${s.name}')" class="w-full bg-slate-950 text-white py-5 rounded-3xl font-black uppercase tracking-widest text-[10px]">Start Member Plan</button>
+                </div>`).join('');
+        }
+
+        // --- POPUP LOGIC ---
+        function openProductModal(idx) {
+            const p = products[idx]; activeProductIdx = idx;
+            document.getElementById('modalImg').src = p.img;
+            document.getElementById('modalCat').innerText = p.cat;
+            document.getElementById('modalName').innerText = p.name;
+            document.getElementById('modalPrice').innerText = `₹${p.price} / ${p.unit}`;
+            document.getElementById('modalDesc').innerText = p.desc || "Elite quality freshness, delivered daily straight from our high-end farms in Ladnun.";
+            document.getElementById('modalBuyBtn').onclick = () => openCheckoutModal('single');
+            document.getElementById('modalAddBtn').onclick = (e) => addToCart(e, idx);
+            document.getElementById('productModal').classList.add('active');
+        }
+        function closeProductModal() { document.getElementById('productModal').classList.remove('active'); }
+
+        function buyNowShortcut(e, idx) {
+            e.stopPropagation(); activeProductIdx = idx;
+            openCheckoutModal('single');
+        }
+
+        function openCheckoutModal(type) {
+            currentCheckoutType = type;
+            let total = 0;
+            if(type === 'single') { total = products[activeProductIdx].price; closeProductModal(); }
+            else { total = cart.reduce((a, b) => a + (b.price * b.qty), 0); toggleCart(); }
+            document.getElementById('checkoutTotal').innerText = total;
+            document.getElementById('checkoutModal').classList.add('active');
+        }
+        function closeCheckoutModal() { document.getElementById('checkoutModal').classList.remove('active'); }
+
+        // --- WHATSAPP LUXURY RECEIPT ---
+        document.getElementById('checkoutForm').onsubmit = (e) => {
+            e.preventDefault();
+            const n = document.getElementById('custName').value, ph = document.getElementById('custPhone').value, ad = document.getElementById('custAddr').value, nt = document.getElementById('custNotes').value;
+            let total = document.getElementById('checkoutTotal').innerText;
+            
+            let msg = `⚜️ *SUKH SHANTI DAIRY | PREMIUM INVOICE* ⚜️%0A`;
+            msg += `━━━━━━━━━━━━━━━━━━━━━━%0A`;
+            msg += `👤 *CLIENT DETAILS*%0A`;
+            msg += `• Name: *${n.toUpperCase()}*%0A`;
+            msg += `• Phone: *${ph}*%0A`;
+            msg += `• Address: *${ad}*%0A%0A`;
+            msg += `📦 *ORDER ITEMS*%0A`;
+            if(currentCheckoutType === 'single') {
+                const p = products[activeProductIdx]; msg += `• ${p.name} (1 ${p.unit}) → ₹${p.price}%0A`;
+            } else {
+                cart.forEach(c => msg += `• ${c.name} (${c.qty} ${c.unit}) → ₹${c.price * c.qty}%0A`);
+            }
+            if(nt) msg += `%0A📝 *NOTES*: ${nt}%0A`;
+            msg += `%0A━━━━━━━━━━━━━━━━━━━━━━%0A`;
+            msg += `💰 *TOTAL PAYABLE: ₹${total}*%0A`;
+            msg += `━━━━━━━━━━━━━━━━━━━━━━%0A%0A`;
+            msg += `✅ *Confirm my Elite Delivery!*`;
+
+            window.open(`https://wa.me/${CONTACT_WA}?text=${msg}`);
+            if(currentCheckoutType === 'cart') cart = []; 
+            updateCartUI(); closeCheckoutModal();
+        };
+
+        // --- CART ENGINE ---
+        function toggleCart() { document.getElementById('cart-sidebar').classList.toggle('translate-x-full'); document.getElementById('cart-overlay').classList.toggle('hidden'); }
+        function addToCart(e, idx) {
+            if(e) e.stopPropagation();
+            const p = products[idx]; if(!p.inStock) return;
+            const ex = cart.find(c => c.id === p.id);
+            if(ex) ex.qty++; else cart.push({...p, qty: 1});
+            updateCartUI(); showToast(`Added: ${p.name}`);
+        }
+        function updateCartUI() {
+            const cont = document.getElementById('cart-items'); updateCartBadge();
+            if(!cart.length) { cont.innerHTML = `<p class="text-center py-20 text-slate-200 uppercase font-black text-[9px] tracking-widest">Basket Empty</p>`; document.getElementById('cart-total-price').innerText = '0'; return; }
+            let total = 0;
+            cont.innerHTML = cart.map((c, i) => {
+                total += (c.price * c.qty);
+                return `<div class="flex items-center gap-4 bg-slate-50 p-4 rounded-3xl">
+                    <img src="${c.img}" class="h-12 w-12 object-cover rounded-xl shadow-sm">
+                    <div class="flex-grow"><h6 class="text-[9px] font-black uppercase italic">${c.name}</h6><p class="text-blue-600 font-black text-xs">₹${c.price} x ${c.qty}</p></div>
+                    <div class="flex items-center gap-2"><button onclick="changeQty(${i},-1)" class="h-8 w-8 bg-white rounded-xl shadow-sm">-</button><span class="font-black text-xs">${c.qty}</span><button onclick="changeQty(${i},1)" class="h-8 w-8 bg-white rounded-xl shadow-sm">+</button></div>
+                </div>`;
+            }).join('');
+            document.getElementById('cart-total-price').innerText = total;
+        }
+        function changeQty(idx, d) { cart[idx].qty += d; if(cart[idx].qty < 1) cart.splice(idx,1); updateCartUI(); }
+        function updateCartBadge() { document.getElementById('cart-badge').innerText = cart.reduce((a,b)=>a+b.qty, 0); }
+
+        // --- UTILS ---
+        function startHeroSlider() { let cur=0; const s=document.querySelectorAll('.slide'); if(s.length<2) return; setInterval(()=>{ s[cur].classList.remove('active'); cur=(cur+1)%s.length; s[cur].classList.add('active'); },6000); }
+        function showPage(id) { document.querySelectorAll('.page-section').forEach(p=>p.classList.remove('active-page')); document.getElementById(id).classList.add('active-page'); window.scrollTo(0,0); }
+        function toggleMobileMenu() { const o=document.getElementById('mobile-overlay'); o.classList.toggle('hidden'); o.classList.toggle('flex'); }
+        function showToast(m) { const t=document.getElementById('toast'); t.innerText=m; t.className="show"; setTimeout(()=>t.className="",2500); }
+        function checkAdminPass() { if(prompt("Elite PIN?") === SECRET_PASS) showPage('admin'); }
+        function filterShop() { const q=document.getElementById('shopSearch').value.toLowerCase(); renderShop(products.filter(p=>p.name.toLowerCase().includes(q))); }
+        function subWA(plan) { window.open(`https://wa.me/${CONTACT_WA}?text=🚀 *MEMBER SUBSCRIPTION*%0APlan: *${plan}*%0AI want to start this Elite Milk Service.`); }
+
+        // --- ADMIN ---
+        document.getElementById('adminProForm').onsubmit = async (e) => {
+            e.preventDefault();
+            await db.collection("products").add({ name: document.getElementById('apName').value, price: document.getElementById('apPrice').value, unit: document.getElementById('apUnit').value, cat: document.getElementById('apCat').value, img: document.getElementById('apImg').value, desc: document.getElementById('apDesc').value, inStock: true });
+            e.target.reset(); loadData();
+        };
+        document.getElementById('adminSubForm').onsubmit = async (e) => {
+            e.preventDefault();
+            await db.collection("subs").add({ name: document.getElementById('asName').value, price: document.getElementById('asPrice').value, desc: document.getElementById('asDesc').value });
+            e.target.reset(); loadData();
+        };
+        document.getElementById('adminSlideForm').onsubmit = async (e) => {
+            e.preventDefault();
+            await db.collection("slides").add({ title: document.getElementById('alTitle').value, desc: document.getElementById('alDesc').value, img: document.getElementById('alImg').value, theme: document.getElementById('alTheme').value });
+            e.target.reset(); loadData();
+        };
+        function renderAdminManage() {
+            document.getElementById('admin-manage-list').innerHTML = `
+            <div class="grid md:grid-cols-3 gap-8 font-black uppercase text-[9px] tracking-widest">
+                <div class="bg-white p-6 rounded-[2rem]"><h4>Inventory</h4>${products.map(p=>`<div class="flex justify-between py-2 border-b"><span>${p.name}</span><button onclick="deleteItem('products','${p.id}')" class="text-red-500">Del</button></div>`).join('')}</div>
+                <div class="bg-white p-6 rounded-[2rem]"><h4>Plans</h4>${subs.map(s=>`<div class="flex justify-between py-2 border-b"><span>${s.name}</span><button onclick="deleteItem('subs','${s.id}')" class="text-red-500">Del</button></div>`).join('')}</div>
+                <div class="bg-white p-6 rounded-[2rem]"><h4>Slides</h4>${slides.map(s=>`<div class="flex justify-between py-2 border-b"><span>${s.title}</span><button onclick="deleteItem('slides','${s.id}')" class="text-red-500">Del</button></div>`).join('')}</div>
+            </div>`;
+        }
+        async function deleteItem(col, id) { if(confirm("Del?")) { await db.collection(col).doc(id).delete(); loadData(); } }
+
+        window.onload = loadData;
+    </script>
+</body>
+</html>
